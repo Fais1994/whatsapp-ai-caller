@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsApp AI Caller",
+  "version": "0.1.4",
+  "description": "Lets an AI voice (Gemini Live) speak for you on WhatsApp Web calls, with a live transcript.",
+  "permissions": [
+    "storage",
+    "tabCapture"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "options_page": "options.html",
+  "action": {
+    "default_title": "WhatsApp AI Caller (click during a call to use tab audio; otherwise opens settings)"
+  }
+}

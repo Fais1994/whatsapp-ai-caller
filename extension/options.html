@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>WhatsApp AI Caller settings</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #1f2328; }
+    h1 { font-size: 20px; }
+    label { display: block; margin-top: 16px; font-weight: 600; }
+    input, select { width: 100%; box-sizing: border-box; padding: 7px; margin-top: 4px; font: inherit; }
+    input[type=checkbox] { width: auto; margin-right: 6px; }
+    .hint { color: #59636e; font-size: 12px; font-weight: normal; }
+    button { margin-top: 20px; margin-right: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+    #msg { margin-top: 12px; white-space: pre-wrap; }
+    .note { background: #fff8c5; padding: 10px 12px; border-radius: 6px; margin-top: 20px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>WhatsApp AI Caller</h1>
+  <p>The AI voice runs on Google's Gemini Live API. A free API key works: get one at
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+
+  <label>Gemini API key
+    <input id="apiKey" type="password" autocomplete="off" placeholder="AIza…">
+    <span class="hint">Stored only in this browser's extension storage.</span>
+  </label>
+
+  <label>Your name (the AI says it is calling on your behalf)
+    <input id="ownerName" placeholder="Faissal">
+  </label>
+
+  <label>Live model
+    <select id="modelSel">
+      <option value="gemini-3.1-flash-live-preview">gemini-3.1-flash-live-preview (newest)</option>
+      <option value="gemini-2.5-flash-native-audio-preview-09-2025">gemini-2.5-flash-native-audio-preview-09-2025</option>
+      <option value="custom">Other…</option>
+    </select>
+    <input id="modelCustom" placeholder="model id, e.g. gemini-live-2.5-flash-native-audio" style="display:none">
+  </label>
+
+  <label>Voice
+    <select id="voice">
+      <option>Puck</option><option>Charon</option><option>Kore</option><option>Fenrir</option>
+      <option>Aoede</option><option>Leda</option><option>Orus</option><option>Zephyr</option>
+    </select>
+  </label>
+
+  <label>Maximum call length (minutes)
+    <input id="maxMinutes" type="number" min="1" max="30" value="5">
+  </label>
+
+  <label><input id="monitor" type="checkbox" checked>Play the AI's voice on this computer too, so I can listen in</label>
+
+  <button id="save">Save</button>
+  <button id="test">Test Gemini connection</button>
+  <div id="msg"></div>
+
+  <div class="note">On Gemini's free tier, Google may use what's sent to improve its products, and that includes the
+    other person's voice on the call. Use a paid key if that matters for a call.</div>
+
+  <h2 style="font-size:16px;margin-top:28px">Recent AI calls</h2>
+  <div id="calls" class="hint">None yet.</div>
+
+  <script src="options.js"></script>
+</body>
+</html>
