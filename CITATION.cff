@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or build on this software, please cite it as below."
+title: "WhatsApp AI Caller"
+authors:
+  - family-names: "El Idrissi"
+    given-names: "Faissal"
+    affiliation: "The Ohio State University, Center for Automotive Research"
+repository-code: "https://github.com/Fais1994/whatsapp-ai-caller"
+url: "https://github.com/Fais1994/whatsapp-ai-caller"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-04"
+abstract: "A Chrome extension and assistant plugin that let an AI voice (Gemini Live) take part in WhatsApp Web voice calls on the user's behalf, with a live transcript."
+keywords:
+  - whatsapp
+  - voice-ai
+  - chrome-extension
+  - gemini-live
+  - webrtc

@@ -31,3 +31,9 @@ The AI always says it is an AI calling on your behalf, never claims to be human,
 - This automates a personal WhatsApp account, which is unofficial and against WhatsApp's terms. There is a small risk to the account. Use it for occasional personal calls only.
 - On Gemini's free tier, Google may use the audio sent to it to improve its products.
 - WhatsApp Web changes can break the audio hooks. Console logs are tagged `[WA-AI]`.
+
+## License and credit
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Faissal El Idrissi.
+If you redistribute this project or build on it, keep the attribution in [NOTICE](NOTICE).
+To cite it, use GitHub's "Cite this repository" button (from [CITATION.cff](CITATION.cff)).
