@@ -18,7 +18,10 @@ let wsReady = false;
 let pending = [];
 let audioPort = null;
 let timers = [];
+let timersStarted = false;
 let stateTimer = null;
+let resumeHandle = null;   // Gemini session-resumption handle (reconnect without losing context)
+let reconnecting = false;
 
 const getSettings = async () => ({ ...DEFAULTS, ...((await chrome.storage.local.get('waai_settings')).waai_settings || {}) });
 
@@ -164,6 +167,10 @@ async function openGemini() {
         tools: [{ functionDeclarations: [{ name: 'end_call', description: 'Hang up the WhatsApp call. Use only after saying goodbye.' }] }],
         inputAudioTranscription: {},
         outputAudioTranscription: {},
+        // Long calls: Gemini drops a connection after ~10 min and audio sessions after ~15 min.
+        // Compression keeps the session going; resumption lets us reconnect mid-call.
+        contextWindowCompression: { slidingWindow: {} },
+        sessionResumption: resumeHandle ? { handle: resumeHandle } : {},
       },
     }));
   };
@@ -180,6 +187,7 @@ async function openGemini() {
     if (ws === sock) {
       ws = null;
       wsReady = false;
+      if (st.armed && resumeHandle && !reconnecting) { reconnectGemini('connection closed'); return; }
       if (st.armed) setStatus(`AI voice disconnected (${ev.code}${ev.reason ? ': ' + ev.reason : ''}).`);
     }
   };
@@ -191,8 +199,12 @@ function handleGemini(msg, s) {
     wsReady = true;
     pending.forEach((p) => ws.send(p));
     pending = [];
-    setStatus('AI connected and listening.');
-    startTimers(s.maxMinutes);
+    if (reconnecting) { reconnecting = false; setStatus('AI reconnected; the conversation continues.'); }
+    else setStatus('AI connected and listening.');
+    if (!timersStarted) startTimers(s.maxMinutes);
+  }
+  if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.resumable && msg.sessionResumptionUpdate.newHandle) {
+    resumeHandle = msg.sessionResumptionUpdate.newHandle;
   }
   const sc = msg.serverContent;
   if (sc) {
@@ -214,7 +226,23 @@ function handleGemini(msg, s) {
       setTimeout(() => { broadcast({ type: 'end-call' }); endSession('The AI said goodbye and hung up.'); }, 2500);
     }
   }
-  if (msg.goAway) setStatus(`Gemini session ending soon (${msg.goAway.timeLeft || 'shortly'}).`);
+  if (msg.goAway) {
+    if (st.armed && resumeHandle) reconnectGemini('connection refresh');
+    else setStatus(`Gemini session ending soon (${msg.goAway.timeLeft || 'shortly'}).`);
+  }
+}
+
+// Swap to a fresh connection that resumes the same conversation.
+function reconnectGemini(why) {
+  if (!st.armed || reconnecting) return;
+  reconnecting = true;
+  const old = ws;
+  ws = null;
+  wsReady = false;
+  pending = [];
+  if (old) { try { old.close(1000, 'resuming'); } catch (e) { /* ignore */ } }
+  setStatus(`Keeping the call going (${why})…`);
+  openGemini();
 }
 
 function addTx(who, text) {
@@ -233,6 +261,7 @@ const sendAudio = (b64) => safeSend({ realtimeInput: { audio: { data: b64, mimeT
 const sendText = (text) => safeSend({ realtimeInput: { text } });
 
 function startTimers(maxMinutes) {
+  timersStarted = true;
   timers.forEach(clearTimeout);
   const ms = Math.max(1, Number(maxMinutes) || 5) * 60000;
   timers = [
@@ -244,6 +273,9 @@ function startTimers(maxMinutes) {
 function closeGemini() {
   timers.forEach(clearTimeout);
   timers = [];
+  timersStarted = false;
+  resumeHandle = null;
+  reconnecting = false;
   if (ws) { try { ws.close(1000, 'call finished'); } catch (e) { /* ignore */ } }
   ws = null;
   wsReady = false;

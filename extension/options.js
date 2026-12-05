@@ -45,7 +45,7 @@ $('save').addEventListener('click', async () => {
     ownerName: $('ownerName').value.trim(),
     model: currentModel() || DEFAULTS.model,
     voice: $('voice').value,
-    maxMinutes: Math.min(30, Math.max(1, Number($('maxMinutes').value) || 5)),
+    maxMinutes: Math.min(60, Math.max(1, Number($('maxMinutes').value) || 5)),
     monitor: $('monitor').checked,
   };
   await chrome.storage.local.set({ waai_settings: s });

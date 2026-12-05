@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/Fais1994/whatsapp-ai-caller"
 url: "https://github.com/Fais1994/whatsapp-ai-caller"
 license: Apache-2.0
-version: "0.1.0"
+version: "0.1.5"
 date-released: "2026-12-04"
 abstract: "A Chrome extension and assistant plugin that let an AI voice (Gemini Live) take part in WhatsApp Web voice calls on the user's behalf, with a live transcript."
 keywords:

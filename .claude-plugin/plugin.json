@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-ai-caller",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Free WhatsApp AI voice calls and messaging through WhatsApp Web in Chrome: an AI voice (Gemini Live) talks on your behalf while the assistant places the call and reports back.",
   "author": {
     "name": "Faissal El Idrissi"
